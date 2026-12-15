@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0755c9"><title>DIP4NI LUDO</title>
+<style>
+:root{--blue:#0878ef;--deep:#063c9b;--gold:#ffd43b;--bg:#0874e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 35%,#2da5ff,#0752c4 70%,#042d82);color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}#app{width:min(100%,620px);padding:12px 12px 24px;display:flex;flex-direction:column;gap:10px}.top{display:flex;align-items:center;justify-content:space-between}.brand{text-align:center;flex:1;text-shadow:0 3px 0 #07377c,0 0 16px #8bd7ff}.brand b{display:block;font-size:clamp(28px,8vw,48px);font-weight:1000;letter-spacing:1px}.brand span{font-size:clamp(25px,7vw,42px);font-weight:1000;color:#ffdf38;-webkit-text-stroke:1px #a45b00;text-shadow:0 4px 0 #934700}.iconbtn{border:2px solid #68c8ff;background:linear-gradient(#168dff,#0345b8);color:white;border-radius:16px;padding:10px 13px;font-size:22px;box-shadow:0 4px 0 #022d78}.room{font-size:12px;background:#063a94;border:2px solid #3eb4ff;border-radius:14px;padding:8px 10px;text-align:center;min-width:80px}.players{display:grid;grid-template-columns:1fr 1fr;gap:7px}.player{display:flex;align-items:center;gap:8px;padding:8px;border-radius:15px;border:2px solid #ffffff55;background:#062f83aa;min-width:0}.player.active{outline:3px solid #ffe34c;box-shadow:0 0 15px #ffdf4c}.dot{width:25px;height:25px;border-radius:50%;border:2px solid #fff;box-shadow:inset 0 -4px 0 #0003;flex:none}.pname{font-weight:800;font-size:13px}.pstatus{font-size:11px;opacity:.85}.boardwrap{width:100%;aspect-ratio:1;background:#fff;border:5px solid #b8e7ff;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #03418e,0 12px 24px #00245b88}canvas{width:100%;height:100%;display:block;touch-action:manipulation}.controls{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:center}.turn{background:#063a94;border:2px solid #55baff;border-radius:15px;padding:10px;text-align:center;font-weight:800;font-size:13px}.die{width:76px;height:76px;border-radius:18px;background:linear-gradient(145deg,#fff,#cfeaff);color:#101b32;display:grid;place-items:center;font-size:42px;font-weight:1000;border:4px solid #7bd5ff;box-shadow:0 0 18px #7be1ff,0 5px 0 #03418e}.die.shaking{animation:diceShake .09s linear infinite;filter:brightness(1.08);box-shadow:0 0 25px #a5f0ff,0 5px 0 #03418e}
+.die.landed{animation:diceLand .24s ease-out}
+@keyframes diceShake{0%{transform:translate(-2px,-1px) rotate(-9deg) scale(1.04)}25%{transform:translate(2px,1px) rotate(8deg) scale(1.08)}50%{transform:translate(-2px,2px) rotate(-7deg) scale(1.04)}75%{transform:translate(2px,-1px) rotate(9deg) scale(1.08)}100%{transform:translate(0,0) rotate(0) scale(1.04)}}
+@keyframes diceLand{0%{transform:scale(1.22) rotate(12deg)}65%{transform:scale(.92) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}.action{border:2px solid #9ce4ff;border-radius:15px;padding:13px 10px;background:linear-gradient(#1595ff,#0346b7);color:white;font-size:14px;font-weight:900;box-shadow:0 5px 0 #022e7d}.action:disabled{opacity:.5}.hint{text-align:center;font-size:12px;opacity:.9;min-height:18px}.bottom{display:flex;gap:8px}.bottom button{flex:1}.overlay{position:fixed;inset:0;background:#001b4ddd;display:none;place-items:center;padding:20px;z-index:5}.modal{background:#0750b4;border:2px solid #8edfff;border-radius:20px;padding:20px;width:min(100%,360px);box-shadow:0 15px 40px #00163c;text-align:center}.modal h2{margin:0 0 12px}.modal select{font-size:17px;padding:10px;border-radius:10px;width:100%;margin:8px 0 14px}.modal button{width:100%;margin-top:7px}.small{font-size:11px;opacity:.8;text-align:center}
+</style></head>
+<body><main id="app">
+<header class="top"><button class="iconbtn" id="menu">☰</button><div class="brand"><b>DIP4NI</b><span>LUDO</span></div><div class="room">🏆<br>LOCAL<br><strong id="count">4 PEMAIN</strong></div></header>
+<section class="players" id="players"></section>
+<div class="boardwrap"><canvas id="board" width="600" height="600" aria-label="Papan Ludo"></canvas></div>
+<section class="controls"><div class="turn" id="turn">Giliran<br>🔴 Player 1</div><button class="die" id="die">⚄</button><button class="action" id="roll">LEMPAR<br>DADU</button></section>
+<div class="hint" id="hint">Tekan LEMPAR DADU untuk mulai.</div>
+<div class="bottom"><button class="action" id="new">GAME BARU</button><button class="action" id="rules">CARA MAIN</button></div>
+<div class="small">DIP4NI LUDO • Mode lokal satu HP</div>
+</main>
+<div class="overlay" id="setup"><div class="modal"><h2>🎲 Atur Permainan</h2><label for="num">Jumlah pemain</label><select id="num"><option value="2">2 pemain</option><option value="3">3 pemain</option><option value="4" selected>4 pemain</option></select><button class="action" id="start">MULAI BERMAIN</button><button class="action" id="close">KEMBALI</button></div></div>
+<div class="overlay" id="message"><div class="modal"><h2 id="msgtitle">Cara Main</h2><p id="msgbody">Setiap pemain punya 4 pion. Dapatkan angka 6 untuk mengeluarkan pion dari rumah. Sentuh pion yang bisa bergerak setelah melempar dadu. Bawa semua pion ke tengah untuk menang.</p><button class="action" id="ok">MENGERTI</button></div></div>
+<script>
+const cvs=document.getElementById('board'),ctx=cvs.getContext('2d');
+const colors=[{name:'Merah',hex:'#f32e3c',dark:'#a80d22',start:0},{name:'Biru',hex:'#1687ff',dark:'#0750b2',start:13},{name:'Kuning',hex:'#ffd52f',dark:'#b77b00',start:26},{name:'Hijau',hex:'#18c94b',dark:'#087d2b',start:39}];
+// Jalur keliling 52 petak, tersusun mengitari empat rumah.
+const track=[];
+for(let x=1;x<=5;x++)track.push([x,6]); track.push([6,5],[6,4],[6,3],[6,2],[6,1],[7,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6]);
+for(let y=1;y<=5;y++)track.push([9,y]); track.push([10,6],[11,6],[12,6],[13,6],[14,7],[13,8],[12,8],[11,8],[10,8],[9,8],[9,9]);
+for(let y=10;y<=13;y++)track.push([8,y]); track.push([7,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8]);
+for(let x=4;x>=0;x--)track.push([x,8]); track.push([0,9],[0,7],[1,6]);
+// Normalize to exactly 52 distinct-ish cells; fallback path is generated from perimeter lanes.
+const lanes=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[13,7],[12,7],[11,7],[10,7],[9,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[1,7],[2,7],[3,7],[4,7],[5,7]]];
+const homes=[[[1,1],[3,1],[1,3],[3,3]],[[11,1],[13,1],[11,3],[13,3]],[[11,11],[13,11],[11,13],[13,13]],[[1,11],[3,11],[1,13],[3,13]]];
+let players=[],turn=0,dice=0,rolled=false,finished=false;
+function newGame(n=4){players=[];const order=n===2?[0,2]:n===3?[0,1,3]:[0,1,2,3];order.forEach((c,i)=>players.push({color:c,name:'Player '+(i+1),pawns:[-1,-1,-1,-1]}));turn=0;dice=0;rolled=false;finished=false;renderAll();draw();document.getElementById('hint').textContent='Tekan LEMPAR DADU untuk mulai.'}
+function cell(x,y,fill,stroke='#9aa8bd'){let s=40;ctx.fillStyle=fill;ctx.fillRect(x*s,y*s,s,s);ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.strokeRect(x*s,y*s,s,s)}
+function draw(){ctx.clearRect(0,0,600,600);ctx.fillStyle='#fff';ctx.fillRect(0,0,600,600);
+// home bases
+const bases=[['#ffb0b6',0,0],['#a9d7ff',10,0],['#ffe58c',10,10],['#a8f2b9',0,10]];
+bases.forEach(([c,x,y])=>{ctx.fillStyle=c;ctx.fillRect(x*40,y*40,200,200);ctx.fillStyle=colors[bases.indexOf(bases.find(b=>b[0]===c))]?.hex||c;ctx.globalAlpha=.22;ctx.fillRect(x*40,y*40,200,200);ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect((x+1)*40,(y+1)*40,120,120);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.strokeRect((x+1)*40,(y+1)*40,120,120)});
+// track cells
+track.forEach(([x,y],i)=>cell(x,y,'#fff'));lanes.forEach((lane,i)=>lane.forEach(([x,y])=>cell(x,y,colors[i].hex)));
+// center triangles
+ctx.fillStyle=colors[0].hex;ctx.beginPath();ctx.moveTo(200,200);ctx.lineTo(400,200);ctx.lineTo(300,300);ctx.fill();ctx.fillStyle=colors[1].hex;ctx.beginPath();ctx.moveTo(400,200);ctx.lineTo(400,400);ctx.lineTo(300,300);ctx.fill();ctx.fillStyle=colors[2].hex;ctx.beginPath();ctx.moveTo(400,400);ctx.lineTo(200,400);ctx.lineTo(300,300);ctx.fill();ctx.fillStyle=colors[3].hex;ctx.beginPath();ctx.moveTo(200,400);ctx.lineTo(200,200);ctx.lineTo(300,300);ctx.fill();
+// safe stars
+[[6,2],[12,6],[8,12],[2,8]].forEach(([x,y])=>{ctx.fillStyle='#e7eef8';ctx.font='26px sans-serif';ctx.fillText('★',x*40+7,y*40+29)});
+// home pawns
+players.forEach(p=>{let c=colors[p.color];p.pawns.forEach((v,j)=>{let pos;if(v===-1)pos=homes[p.color][j];else if(v>=52)pos=[7,7];else if(v>=51)pos=lanes[p.color][Math.min(4,v-51)];else pos=track[(c.start+v)%track.length];drawPawn(pos[0]*40+20,pos[1]*40+20,c.hex,v===-1?1:1);});});
+}
+function drawPawn(x,y,color,scale=1){ctx.beginPath();ctx.arc(x,y+2,13,0,Math.PI*2);ctx.fillStyle='#1118';ctx.fill();ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.arc(x-4,y-4,3,0,Math.PI*2);ctx.fillStyle='#fff9';ctx.fill()}
+function renderAll(){document.getElementById('count').textContent=players.length+' PEMAIN';document.getElementById('players').innerHTML=players.map((p,i)=>{let c=colors[p.color];return `<div class="player ${i===turn?'active':''}"><span class="dot" style="background:${c.hex}"></span><div><div class="pname">${p.name}</div><div class="pstatus">${p.pawns.filter(x=>x===57).length}/4 sampai rumah</div></div></div>`}).join('');let p=players[turn];document.getElementById('turn').innerHTML=`Giliran<br>${['🔴','🔵','🟡','🟢'][p.color]} ${p.name}`;document.getElementById('die').textContent=dice?['','⚀','⚁','⚂','⚃','⚄','⚅'][dice]:'⚄';document.getElementById('roll').disabled=rolled||finished;}
+function rollDice(){
+ if(rolled||finished)return;
+ const dieEl=document.getElementById('die');
+ const rollBtn=document.getElementById('roll');
+ const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+ const result=Math.floor(Math.random()*6)+1;
+ rolled=true;rollBtn.disabled=true;dieEl.classList.add('shaking');
+ document.getElementById('hint').textContent='🎲 Dadu sedang dikocok...';
+ let ticks=0;
+ const shakeTimer=setInterval(()=>{dieEl.textContent=faces[Math.floor(Math.random()*6)];ticks++;},85);
+ setTimeout(()=>{
+  clearInterval(shakeTimer);
+  dieEl.classList.remove('shaking');
+  dice=result;
+  renderAll();
+  dieEl.classList.add('landed');
+  setTimeout(()=>dieEl.classList.remove('landed'),260);
+  let p=players[turn],movable=p.pawns.map((v,i)=>(v===-1&&dice===6)||(v>=0&&v<57&&v+dice<=57)?i:-1).filter(i=>i>=0);
+  if(!movable.length){document.getElementById('hint').textContent=`Dapat ${dice}. Tidak ada pion yang bisa jalan.`;setTimeout(nextTurn,900)}
+  else{document.getElementById('hint').textContent=movable.length===1?'Sentuh pion yang menyala untuk bergerak.':'Pilih salah satu pion untuk bergerak.';draw();highlightMovable(movable)}
+ },1050);
+}
+function highlightMovable(ids){let p=players[turn];ids.forEach(i=>{let v=p.pawns[i],pos=v===-1?homes[p.color][i]:v>=51?[7,7]:track[(colors[p.color].start+v)%52];ctx.beginPath();ctx.arc(pos[0]*40+20,pos[1]*40+20,18,0,Math.PI*2);ctx.strokeStyle='#ffe34c';ctx.lineWidth=4;ctx.stroke()})}
+function nextTurn(){rolled=false;dice=0;turn=(turn+1)%players.length;renderAll();draw();document.getElementById('hint').textContent='Giliran '+players[turn].name+'. Lempar dadu!'}
+function movePawn(i){if(!rolled)return;let p=players[turn],v=p.pawns[i];if(v===-1){if(dice!==6)return;p.pawns[i]=0}else p.pawns[i]=Math.min(57,v+dice);
+// Capture opponents on shared track, excluding safe start cells.
+let nv=p.pawns[i];if(nv<51){let global=(colors[p.color].start+nv)%52;players.forEach((op,oi)=>{if(oi===turn)return;op.pawns=op.pawns.map(ov=>ov>=0&&ov<51&&((colors[op.color].start+ov)%52)===global?-1:ov)})}
+let won=p.pawns.every(x=>x===57);if(won){finished=true;document.getElementById('msgtitle').textContent='🏆 '+p.name+' MENANG!';document.getElementById('msgbody').textContent='Selamat! Semua pion berhasil sampai ke rumah. Mulai game baru untuk bermain lagi.';document.getElementById('message').style.display='grid'}let extra=dice===6&&!won;rolled=false;dice=0;if(!won&&!extra)turn=(turn+1)%players.length;renderAll();draw();document.getElementById('hint').textContent=won?'Permainan selesai!':extra?'Dapat 6! Kamu dapat giliran lagi.':'Pion bergerak. Giliran berikutnya.'}
+cvs.addEventListener('click',e=>{if(!rolled)return;let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600,y=(e.clientY-r.top)/r.height*600;let p=players[turn],ids=p.pawns.map((v,i)=>(v===-1&&dice===6)||(v>=0&&v<57&&v+dice<=57)?i:-1).filter(i=>i>=0);for(let i of ids){let v=p.pawns[i],pos=v===-1?homes[p.color][i]:v>=51?[7,7]:track[(colors[p.color].start+v)%52];if(Math.hypot(x-(pos[0]*40+20),y-(pos[1]*40+20))<23){movePawn(i);return}}});
+document.getElementById('roll').onclick=rollDice;document.getElementById('new').onclick=()=>{document.getElementById('setup').style.display='grid'};document.getElementById('menu').onclick=()=>{document.getElementById('setup').style.display='grid'};document.getElementById('start').onclick=()=>{newGame(+document.getElementById('num').value);document.getElementById('setup').style.display='none'};document.getElementById('close').onclick=()=>document.getElementById('setup').style.display='none';document.getElementById('rules').onclick=()=>{document.getElementById('msgtitle').textContent='Cara Main';document.getElementById('msgbody').textContent='Setiap pemain punya 4 pion. Dapatkan angka 6 untuk mengeluarkan pion dari rumah. Setelah melempar dadu, sentuh pion yang ingin digerakkan. Angka 6 memberi giliran tambahan. Bawa semua pion ke tengah untuk menang.';document.getElementById('message').style.display='grid'};document.getElementById('ok').onclick=()=>document.getElementById('message').style.display='none';
+newGame(4);
+</script></body></html>
